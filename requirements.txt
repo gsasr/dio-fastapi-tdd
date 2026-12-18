@@ -1,0 +1,4 @@
+fastapi==0.136.1
+pydantic==2.12.5
+pymongo==4.13.2
+uvicorn==0.42.0

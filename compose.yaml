@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - products:/data/db
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, 'quit(db.adminCommand({ping: 1}).ok ? 0 : 1)']
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: app
+    environment:
+      STORE_MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:8002:8000'
+
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    environment:
+      STORE_MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  products:
